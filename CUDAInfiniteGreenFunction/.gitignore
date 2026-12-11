@@ -1,0 +1,26 @@
+MeshGenerator/x64
+MeshGenerator/.vs
+OREGEN_BEM/OREGEN_BEM/x64
+BEMMultibodyNewVersion/Inputs
+ 
+/CudaRuntime1
+/CudaRuntime2
+/example
+/CUDA_LIB
+OREGEN_BEM/.vs
+.vs
+*.obj
+*.mod
+
+*.dat
+*.pnl
+*.GDF
+*.vtp
+*.FEM
+*.zip
+
+#  Build folers
+x64
+X86
+Release
+Debug
