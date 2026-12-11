@@ -1,0 +1,22 @@
+CUDAInfiniteGreenFunction/x64
+CUDAInfiniteGreenFunction/.vs
+CUDAInfiniteGreenFunction/x64
+
+ 
+CUDAInfiniteGreenFunction/.vs
+.vs
+*.obj
+*.mod
+
+*.dat
+*.pnl
+*.GDF
+*.vtp
+*.FEM
+*.zip
+
+#  Build folers
+x64
+X86
+Release
+Debug

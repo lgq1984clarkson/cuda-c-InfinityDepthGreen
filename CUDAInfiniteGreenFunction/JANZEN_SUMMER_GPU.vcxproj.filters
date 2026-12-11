@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <CudaCompile Include="MainProgram.cu" />
-  </ItemGroup>
-  <ItemGroup>
     <Filter Include="Gauss">
       <UniqueIdentifier>{83be444b-216c-4b75-88df-a0a83965369d}</UniqueIdentifier>
     </Filter>
@@ -33,17 +30,8 @@
     <ClInclude Include="Source\SpecialFunction.cuh">
       <Filter>SpecialFunction</Filter>
     </ClInclude>
-    <ClInclude Include="Source\InfinityDepthGaussLaguerre.cuh">
-      <Filter>InfinityDepth</Filter>
-    </ClInclude>
     <ClInclude Include="Source\GaussLegendre.cuh">
       <Filter>Gauss</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\InfinityDepthGaussLegendre.cuh">
-      <Filter>InfinityDepth</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\InfinityDepthRegularGaussLegendreAdaptive.cuh">
-      <Filter>InfinityDepth</Filter>
     </ClInclude>
     <ClInclude Include="Source\InfinityDepthPolynominal.cuh">
       <Filter>InfinityDepth</Filter>
@@ -51,5 +39,17 @@
     <ClInclude Include="Source\InfinityGlobal.cuh">
       <Filter>InfinityDepth</Filter>
     </ClInclude>
+    <ClInclude Include="Source\InfinityDepthGaussLaguerre.cuh">
+      <Filter>InfinityDepth</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\InfinityDepthGaussLegendre.cuh">
+      <Filter>InfinityDepth</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\InfinityDepthRegularGaussLegendreAdaptive.cuh">
+      <Filter>InfinityDepth</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CudaCompile Include="MainProgram.cu" />
   </ItemGroup>
 </Project>

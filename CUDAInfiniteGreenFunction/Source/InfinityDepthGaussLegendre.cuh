@@ -113,16 +113,17 @@ private:
 
 		greenHRV1st[0] = commonTerm * j0;
 		greenHRV1st[1] = -k0Bar * commonTerm * j1;
-		greenHRV1st[2] = -k0Bar * commonTerm * j0;
+		greenHRV1st[2] =  k0Bar * commonTerm * j0;
 
 
 		if (greenHRV2nd)
 		{
-			double k0RInverse = 1.0 / k0R;
-
-			greenHRV2nd[0] = -k0BarSquare * commonTerm * (j0 - k0RInverse * j1);
-			greenHRV2nd[1] = k0BarSquare * commonTerm * j1;
-			greenHRV2nd[2] = k0BarSquare * commonTerm * j0;
+ 
+ 
+		   const double j1OverX = (fabs(k0R) > 1.0e-4) ? j1 / k0R : (0.5 - k0R * k0R / 16.0);
+		    greenHRV2nd[0] = - k0BarSquare * commonTerm * (j0 - j1OverX);
+			greenHRV2nd[1] = - k0BarSquare * commonTerm * j1;
+			greenHRV2nd[2] =   k0BarSquare * commonTerm * j0;
 		}
 
 
@@ -132,11 +133,15 @@ private:
 	__host__ __device__ __inline__
 		void  CalculateHRVNonDimensionRealModify(const double hRadius, const double vertical, double* greenHRV1st, double* greenHRV2nd = nullptr)
 	{
-		const double  xBar = hRadius;    //--------------r or x---------------//
 
+		const double hSmall = 1.0e-8;
+		const double xBar = (fabs(hRadius) <= hSmall) ? hSmall : hRadius;   // as in Fortran
+  
 
 		const  double	yBar = vertical;   //--------------v or y---------------//
 		const  double   dBar = sqrt(xBar * xBar + yBar * yBar);
+
+
 		const  double   dBarInverse = 1.0 / dBar;
 
 		double dBarCubeInverse = dBarInverse * dBarInverse * dBarInverse;
@@ -192,12 +197,12 @@ private:
   
 		greenHRV1st[0] = greenInd0;
 		greenHRV1st[1] = greenInd1;
-		greenHRV1st[2] = -2.0 / dBar - greenInd0;
+		greenHRV1st[2] =  2.0 / dBar + greenInd0;
 
 		if (greenHRV2nd)
 		{
 			greenHRV2nd[0] = -2.0 * yBar * dBarCubeInverse - 2.0 * dBarInverse - greenInd0 - greenInd1 * xBarInverse;
-			greenHRV2nd[1] = 2.0 * xBar * dBarCubeInverse - 4.0 * xBarInverse * (1.0 - yBar * dBarInverse) + greenInd1;
+			greenHRV2nd[1] = -2.0 * xBar * dBarCubeInverse + greenInd1;
 			greenHRV2nd[2] = 2.0 * yBar * dBarCubeInverse + 2.0 * dBarInverse + greenInd0;
 		}
 
@@ -205,205 +210,13 @@ private:
 
 
 
-	/*
-	__host__ __device__
-		void CalculateFieldField(cuDoubleComplex* greenXyz1st, cuDoubleComplex* greenXyz2nd = nullptr)
-	{
+ 
 
-		double greenHRV1stReal[3], greenHRV1stImage[3];
-		double greenHRV2ndReal[3], greenHRV2ndImage[3];
 
-		double Scalor = this->nonDimensionData.waveNumber;
-		double ScalorTwo = Scalor * Scalor;
 
+	 
 
-		double XX = this->nonDimensionData.horizontalDistanceR;
-		double YY = this->nonDimensionData.verticalDistanceV;
-		double YYReal = -YY;  // add a negative sign----------------//
-
-
-		//----------------------------calculate the real part---------------------------------//
-		if (greenXyz2nd)
-		{
-			this->CalculateHRVNonDimensionReal(XX, YYReal, greenHRV1stReal, greenHRV2ndReal);
-			this->CalculateHRVNonDimensionImaginary(XX, YYReal, greenHRV1stImage, greenHRV2ndImage);
-		}
-		else
-		{
-			this->CalculateHRVNonDimensionReal(XX, YYReal, greenHRV1stReal);
-			this->CalculateHRVNonDimensionImaginary(XX, YYReal, greenHRV1stImage);
-		}
-		//----------------------------calculate the imaginary part---------------------------------//
-
-
-
-
-
-
-		//-----------------------------first-order derivatives-------------------------------------//
-		const double x = this->nonDimensionData.xDirection;
-		const double y = this->nonDimensionData.yDirection;
-
-		const double xCpatical = this->nonDimensionData.horizontalDistanceR;
-		double xCpaticalInverse = 1.0 / xCpatical;
-
-
-		greenXyz1st[0].x = Scalor * greenHRV1stReal[0];
-		greenXyz1st[0].y = Scalor * greenHRV1stImage[0];
-
-		greenXyz1st[1].x = ScalorTwo * x * greenHRV1stReal[1];//----x direction-------//
-		greenXyz1st[1].y = ScalorTwo * x * greenHRV1stImage[1];
-
-		greenXyz1st[2].x = ScalorTwo * y * greenHRV1stReal[1];//----y direction-------//
-		greenXyz1st[2].y = ScalorTwo * y * greenHRV1stImage[1];
-
-
-		greenXyz1st[3].x = -ScalorTwo * greenHRV1stReal[2];//----z direction-------//
-		greenXyz1st[3].y = -ScalorTwo * greenHRV1stImage[2];
-
-
-
-
-		if (greenXyz2nd)
-		{
-			double k3 = Scalor * ScalorTwo;
-
-			double xx = x * x;
-			double xy = x * y;
-			double yy = y * y;
-
-
-
-			//------------------xx--------------------------------//
-			greenXyz2nd[0].x = k3 * (xx * greenHRV2ndReal[0] + xCpaticalInverse * yy * greenHRV1stReal[1]);
-			greenXyz2nd[0].y = k3 * (xx * greenHRV2ndImage[0] + xCpaticalInverse * yy * greenHRV1stImage[1]);
-
-
-			//------------------xy--------------------------------//
-			greenXyz2nd[1].x = k3 * xy * (greenHRV2ndReal[0] - greenHRV1stReal[1] * xCpaticalInverse);
-			greenXyz2nd[1].y = k3 * xy * (greenHRV2ndImage[0] - greenHRV1stImage[1] * xCpaticalInverse);
-
-
-			//------------------xz--------------------------------//
-			greenXyz2nd[2].x = -k3 * x * greenHRV2ndReal[1];
-			greenXyz2nd[2].y = -k3 * x * greenHRV2ndImage[1];
-
-
-
-			//------------------yy--------------------------------//
-			greenXyz2nd[3].x = k3 * (yy * greenHRV2ndReal[0] + xCpaticalInverse * xx * greenHRV1stReal[1]);
-			greenXyz2nd[3].y = k3 * (yy * greenHRV2ndImage[0] + xCpaticalInverse * xx * greenHRV1stImage[1]);
-
-
-			//------------------yz--------------------------------//
-			greenXyz2nd[4].x = -k3 * y * greenHRV2ndReal[1];
-			greenXyz2nd[4].y = -k3 * y * greenHRV2ndImage[1];
-
-			//------------------zz--------------------------------//
-			greenXyz2nd[5].x = k3 * greenHRV2ndReal[2];
-			greenXyz2nd[5].y = k3 * greenHRV2ndImage[2];
-
-
-
-		}
-	}
-
-
-	__host__ __device__
-		void CalculateFieldSource(cuDoubleComplex* greenXyz1st, cuDoubleComplex* greenXyz2nd = nullptr)
-	{
-
-		if (greenXyz2nd)
-		{
-			this->CalculateFieldField(greenXyz1st, greenXyz2nd);
-
-			greenXyz2nd[0].x = -greenXyz2nd[0].x;
-			greenXyz2nd[0].y = -greenXyz2nd[0].y;
-			greenXyz2nd[1].x = -greenXyz2nd[1].x;
-			greenXyz2nd[1].y = -greenXyz2nd[1].y;
-
-
-			greenXyz2nd[3].x = -greenXyz2nd[3].x;
-			greenXyz2nd[3].y = -greenXyz2nd[3].y;
-		}
-		else
-		{
-			this->CalculateFieldField(greenXyz1st);
-
-		}
-
-
-	}
-
-	__host__ __device__
-		void CalculateSourceSource(cuDoubleComplex* greenXyz1st, cuDoubleComplex* greenXyz2nd = nullptr)
-	{
-
-		if (greenXyz2nd)
-		{
-			this->CalculateFieldField(greenXyz1st, greenXyz2nd);
-
-
-		}
-		else
-		{
-			this->CalculateFieldField(greenXyz1st);
-
-		}
-
-
-
-		greenXyz1st[1].x = -greenXyz1st[1].x;   //----x direction-------//
-		greenXyz1st[1].y = -greenXyz1st[1].y;
-
-		greenXyz1st[2].x = -greenXyz1st[2].x;  //----y  direction-------//
-		greenXyz1st[2].y = -greenXyz1st[2].y;
-
-
-	}
-
-
-	__host__ __device__
-		void CalculateSourceField(cuDoubleComplex* greenXyz1st, cuDoubleComplex* greenXyz2nd = nullptr)
-	{
-
-		if (greenXyz2nd)
-		{
-			this->CalculateFieldField(greenXyz1st, greenXyz2nd);
-
-
-		}
-		else
-		{
-			this->CalculateFieldField(greenXyz1st);
-
-		}
-
-
-
-		greenXyz1st[1].x = -greenXyz1st[1].x;   //----x direction-------//
-		greenXyz1st[1].y = -greenXyz1st[1].y;
-
-		greenXyz1st[2].x = -greenXyz1st[2].x;  //----y  direction-------//
-		greenXyz1st[2].y = -greenXyz1st[2].y;
-
-
-		if (greenXyz2nd)
-		{
-			greenXyz2nd[0].x = -greenXyz2nd[0].x;
-			greenXyz2nd[0].y = -greenXyz2nd[0].y;
-			greenXyz2nd[1].x = -greenXyz2nd[1].x;
-			greenXyz2nd[1].y = -greenXyz2nd[1].y;
-
-
-			greenXyz2nd[3].x = -greenXyz2nd[3].x;
-			greenXyz2nd[3].y = -greenXyz2nd[3].y;
-		}
-
-
-	}
-
- */
+ 
 
 	__host__ __device__ __inline__
 		double FunctionI1(const double kInput, const double xBar, const double yBar, const double scalorExp )

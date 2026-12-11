@@ -87,9 +87,6 @@
     </CudaLink>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <CudaCompile Include="MainProgram.cu" />
-  </ItemGroup>
-  <ItemGroup>
     <ClInclude Include="Source\GaussBasic.cuh" />
     <ClInclude Include="Source\GaussLaguerre.cuh" />
     <ClInclude Include="Source\GaussLegendre.cuh" />
@@ -100,6 +97,9 @@
     <ClInclude Include="Source\InfinityGlobal.cuh" />
     <ClInclude Include="Source\ProgramConstant.cuh" />
     <ClInclude Include="Source\SpecialFunction.cuh" />
+  </ItemGroup>
+  <ItemGroup>
+    <CudaCompile Include="MainProgram.cu" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

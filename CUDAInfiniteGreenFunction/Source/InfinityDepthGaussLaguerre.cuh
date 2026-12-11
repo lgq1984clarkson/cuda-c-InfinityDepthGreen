@@ -117,14 +117,18 @@ private:
 
 		greenHRV1st[0] = commonTerm * j0;
 		greenHRV1st[1] = -k0Bar*commonTerm * j1;
-		greenHRV1st[2] =- k0Bar * commonTerm * j0;
+		greenHRV1st[2] =  k0Bar * commonTerm * j0;
 
 
 		if (greenHRV2nd)
 		{
 			const double k0RInverse = 1.0 / k0R;
 
-			greenHRV2nd[0] = -k0BarSquare * commonTerm * (j0 - k0RInverse * j1);
+
+		   const double j1OverX = (fabs(k0R) > 1.0e-4) ? j1 / k0R : (0.5 - k0R * k0R / 16.0);
+			 greenHRV2nd[0] = -k0BarSquare * commonTerm * (j0 - j1OverX);
+
+ 
 			greenHRV2nd[1] =  k0BarSquare * commonTerm *  j1;
 			greenHRV2nd[2] =  k0BarSquare * commonTerm * j0;
 		}
@@ -143,11 +147,11 @@ private:
 	{
 		green[0] =   greenInd[0];
 		green[1] =   greenInd[1];
-		green[2] = -2.0 / dBar - green[0];
+		green[2] = 2.0 / dBar + green[0];
 
 		//-----------------second order derivatives--------------------------//
 		green[3] = -2.0 * yBar * dBarCubeInverse - 2.0 * dBarInverse - green[0] - green[1] * xBarInverse;
-		green[4] = 2.0 * xBar * dBarCubeInverse - 4.0 * xBarInverse * (1.0 - yBar * dBarInverse) + green[1];
+		green[4] =  - 2.0 * xBar * dBarCubeInverse + green[1];
 
 		green[5] = 2.0 * yBar * dBarCubeInverse + 2.0 * dBarInverse + green[0];
 
@@ -162,7 +166,11 @@ private:
 	  double* __restrict__ greenHRV1st,
 	  double* __restrict__ greenHRV2nd = nullptr)
 	{
-		const double  xBar = hRadius;    //--------------r or x---------------//
+
+	 const double hSmall = 1.0e-8;
+	 const double xBar = (fabs(hRadius) <= hSmall) ? hSmall : hRadius;
+
+ 
 		const double xBarInverse = 1.0 / xBar;
 
 		const double	yBar = vertical;   //--------------v or y---------------//
@@ -193,17 +201,13 @@ private:
 
 			if (abs(yBar) < 1.0e-6)
 			{ 
-				double Y0 = SpecialFunctionGPU::BesselY0(xBar);
-				double Y1 = SpecialFunctionGPU::BesselY1(xBar);
-				green[0] = -pi * Y0;
-				green[1] =  pi * Y1;               //-----------------X-----------------//
-				green[2] = -2.0/ xBar + pi * Y0;   //-----------------Y-----------------//
+				 const double Y0 = SpecialFunctionGPU::BesselY0(xBar), Y1 = SpecialFunctionGPU::BesselY1(xBar);
+				 const double H0 = SpecialFunctionGPU::StruveH0(xBar), H1 = SpecialFunctionGPU::StruveH1(xBar);
+				 greenInd[0] = -pi * (H0 + Y0);
+				 greenInd[1] = -pi * (2.0 / pi - H1 - Y1);
 
-				//------------------second-order derivatives-----------------------------------//
+				this->TransferIndepToAll(xBar, xBarInverse, yBar, dBar, dBarInverse, dBarCubeInverse, greenInd, green);
 
-				green[3] = pi * (Y0 - Y1 / xBar);      //--------------XX--------------//
-				green[4] = 2.0/(xBar* xBar) - pi* Y1;   //--------------XY--------------//
-				green[5] = green[0];
 
 			}
 			else
@@ -230,7 +234,7 @@ private:
 					greenInd[0] = greenInd[0] + scaleFactor * functionValue1 * weight;
 
 					const double functionValue2 = this->FunctionCombinationIndependentI2(kInput, k0Bar, xBar, yBar, paraAlpha, tInput, jVector);  // green----------//
-					greenInd[0] = greenInd[0] + scaleFactor * functionValue2 * weight;
+					greenInd[1] = greenInd[1] + scaleFactor * functionValue2 * weight;
 
 				}
 
@@ -247,7 +251,7 @@ private:
 
  
 
-				greenInd[1] = 2.0 * (1.0 - yBar * dBarInverse) * xBarInverse + greenInd[1];
+				greenInd[1] = - 2.0 * (1.0 - yBar * dBarInverse) * xBarInverse - greenInd[1];
  
 				this->TransferIndepToAll(xBar, xBarInverse, yBar, dBar, dBarInverse, dBarCubeInverse, greenInd, green);
 
